@@ -174,7 +174,13 @@ def main(argv=None):
         print("note: passing a password as an argument can expose it in your "
               "shell history; omit it to be prompted safely.", file=sys.stderr)
     else:
-        password = getpass.getpass("Password to check: ")
+        try:
+            password = getpass.getpass("Password to check: ")
+        except (EOFError, OSError):
+            print("passcheck: no password was given. Run it from a terminal so "
+                  "it can prompt without echo, and keep the password out of "
+                  "command lines and shell history.", file=sys.stderr)
+            return 2
 
     result = analyze(password)
 
