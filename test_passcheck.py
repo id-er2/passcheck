@@ -88,6 +88,16 @@ class CliTests(unittest.TestCase):
         self.assertIn("shell history", err)
         self.assertIn("Verdict:", out)
 
+    def test_no_password_and_no_terminal_is_a_clean_error(self):
+        from unittest import mock
+
+        with mock.patch("passcheck.getpass.getpass", side_effect=EOFError):
+            code, out, err = self.run_cli([])
+        self.assertEqual(code, 2)
+        self.assertIn("no password was given", err)
+        self.assertIn("terminal", err)
+        self.assertNotIn("Traceback", err)
+
     def test_json_output_is_valid(self):
         code, out, _ = self.run_cli(["--json", "crimson-velvet-orchard-92-lantern!"])
         self.assertEqual(code, 0)
